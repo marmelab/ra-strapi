@@ -2,6 +2,7 @@ import qs from "qs";
 import {
   CreateParams,
   DataProvider,
+  UpdateManyParams,
   UpdateParams,
   fetchUtils,
 } from "react-admin";
@@ -114,7 +115,9 @@ const curateData = (data: any) => {
   return curatedData;
 };
 
-const toStrapiBody = (params: UpdateParams | CreateParams) => {
+const toStrapiBody = (
+  params: UpdateParams | CreateParams | UpdateManyParams
+) => {
   const { data, multimedia } = Object.entries(curateData(params.data)).reduce(
     (acc, [key, value]) => {
       if (isMultimedia(value)) {
@@ -309,7 +312,7 @@ export const strapiDataProvider = ({
         params.ids.map(async (id) => {
           const { data } = await httpClient(`${API_URL}/${resource}/${id}`, {
             method: "PUT",
-            body: JSON.stringify(params.data),
+            body: toStrapiBody(params),
           }).then((res) => res.json);
           return data.documentId;
         })
